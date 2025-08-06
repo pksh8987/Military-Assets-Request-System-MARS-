@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Cache-Control" content="no-store">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Officer Dashboard - Military Asset & Request System</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    /* Base Styles */
+    body {
+      background-color: #0a0a0a;
+      color: #d4af37;
+      font-family: 'Arial', sans-serif;
+      margin: 0;
+      padding: 0;
+    }
+    
+    /* Header Styles */
+    .header {
+      height: 70px;
+      padding: 5px 20px;
+      background-color: #000000;
+      border-bottom: 2px solid #d4af37;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 2px 10px rgba(212, 175, 55, 0.2);
+    }
+    
+    .logo {
+      height: 45px;
+      margin-right: 15px;
+    }
+    
+    .header h1 {
+      color: #d4af37;
+      font-size: 1.8rem;
+      margin: 0;
+      text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+    }
+    
+    .top-right-buttons {
+      display: flex;
+      gap: 10px;
+    }
+    
+    /* Main Content Styles */
+    .container {
+      max-width: 1400px;
+      margin: 20px auto;
+      padding: 20px;
+    }
+    
+    h2, h3 {
+      color: #d4af37;
+      border-bottom: 1px solid #d4af37;
+      padding-bottom: 8px;
+    }
+    
+    /* Filter Controls */
+    .filter-controls {
+      display: flex;
+      gap: 15px;
+      align-items: center;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+    
+    .filter-controls label {
+      color: #d4af37;
+      font-weight: bold;
+    }
+    
+    /* Form Elements */
+    select, textarea {
+      background-color: #000000;
+      border: 1px solid #d4af37;
+      color: #d4af37;
+      padding: 8px;
+      border-radius: 4px;
+    }
+    
+    textarea {
+      width: 100%;
+      min-height: 80px;
+    }
+    
+    /* Table Styles */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 20px;
+      
+    }
+    
+    th {
+      background-color: #000000;
+      color: #d4af37;
+      padding: 12px;
+      text-align: left;
+      border-bottom: 2px solid #d4af37;
+    }
+    
+    td {
+      padding: 10px;
+      border-bottom: 1px solid #333;
+      color: #d4af37;
+      background-color: #0a0a0a;
+    }
+    
+    tr:hover td {
+      background-color: #1a1a1a;
+    }
+    
+    /* Status Colors */
+    .status-pending {
+      color: #d4af37;
+      font-weight: bold;
+    }
+    
+    .status-approved {
+      color: #00aa00;
+      font-weight: bold;
+    }
+    
+    .status-rejected {
+      color: #ff3333;
+      font-weight: bold;
+    }
+    
+    .status-return-rejected {
+      color: #ff3333;
+      font-weight: bold;
+    }
+    
+    .status-return-pending {
+      color: #d4af37;
+      font-weight: bold;
+    }
+    
+    .status-returned {
+      color: #0088cc;
+      font-weight: bold;
+    }
+    
+    /* Button Styles */
+    button {
+      background: linear-gradient(to bottom, #000000, #1a1a1a);
+      color: #d4af37;
+      border: 1px solid #d4af37;
+      padding: 8px 16px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-weight: bold;
+      transition: all 0.3s ease;
+      margin: 2px 0;
+    }
+    
+    button:hover {
+      background: linear-gradient(to bottom, #1a1a1a, #000000);
+      box-shadow: 0 0 8px rgba(212, 175, 55, 0.4);
+    }
+    
+    button.danger {
+      color: #ff3333;
+      border-color: #ff3333;
+    }
+    
+    button.return-approve {
+      color: #00ff99;
+      border-color: #00ff99;
+    }
+    
+    /* Profile Popup */
+    #profilePopup {
+      display: none;
+      position: fixed;
+      top: 70px;
+      right: 20px;
+      background-color: #000000;
+      padding: 20px;
+      border: 1px solid #d4af37;
+      border-radius: 5px;
+      z-index: 1000;
+      width: 280px;
+      box-shadow: 0 0 15px rgba(212, 175, 55, 0.3);
+    }
+    
+    /* Rejection Form */
+    .rejection-form {
+      display: none;
+      margin-top: 10px;
+      padding: 10px;
+      background-color: #1a1a1a;
+      border: 1px solid #d4af37;
+      border-radius: 4px;
+    }
+    
+    /* Message Styles */
+    .message {
+      margin-top: 10px;
+      padding: 10px;
+      border-radius: 4px;
+    }
+    
+    .success {
+      background-color: rgba(0, 170, 0, 0.2);
+      color: #00aa00;
+    }
+    
+    .error {
+      background-color: rgba(255, 51, 51, 0.2);
+      color: #ff3333;
+    }
+    
+    /* Responsive Design */
+    @media (max-width: 768px) {
+      .header {
+        flex-direction: column;
+        height: auto;
+        padding: 10px;
+      }
+      
+      .header h1 {
+        font-size: 1.5rem;
+        margin: 10px 0;
+      }
+      
+      table {
+        display: block;
+        overflow-x: auto;
+      }
+      
+      .filter-controls {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Header -->
+  <div class="header">
+    <div style="display: flex; align-items: center;">
+      <img src="arlogomy.jpg" alt="Logo" class="logo">
+      <h1>Military Asset & Request System</h1>
+    </div>
+    <div class="top-right-buttons">
+      <button id="profileBtn">👤 Profile</button>
+      <button id="logoutBtn" style="color: #ff3333;">Logout</button>
+    </div>
+  </div>
+
+  <!-- Profile Popup -->
+  <div id="profilePopup">
+    <h3>Officer Profile</h3>
+    <p><strong>Name:</strong> <span id="profName"></span></p>
+    <p><strong>Email:</strong> <span id="profEmail"></span></p>
+    <p><strong>Role:</strong> <span id="profRole"></span></p>
+    <p><strong>Base:</strong> <span id="profBase"></span></p>
+    <button onclick="document.getElementById('profilePopup').style.display='none'" 
+            style="width: 100%; margin-top: 15px;">
+      Close
+    </button>
+  </div>
+
+  <div class="container">
+    <h2 id="welcomeHeader">Welcome Officer</h2>
+
+    <!-- Requests Section -->
+    <h3>Requests from Your Base</h3>
+    <div class="filter-controls">
+      <label for="statusFilter">Filter by Status:</label>
+      <select id="statusFilter" onchange="loadRequests()">
+        <option value="all">All</option>
+        <option value="Pending">Pending</option>
+        <option value="Approved">Approved</option>
+        <option value="Rejected">Rejected</option>
+      </select>
+      <button onclick="loadRequests()">Refresh Requests</button>
+    </div>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Soldier Name</th>
+          <th>Item</th>
+          <th>Serial</th>
+          <th>Qty</th>
+          <th>Base</th>
+          <th>Submitted</th>
+          <th>Status</th>
+          <th>Updated</th>
+          <th>Description</th>
+          <th>Rejection Reason</th>
+          <th>Officer</th>
+          <th>Actions</th>
+          <th>Return Status</th>
+        </tr>
+      </thead>
+      <tbody id="requestTable"></tbody>
+    </table>
+
+    <!-- Inventory Section -->
+    <h3>Inventory at Your Base</h3>
+    <table id="inventoryTable">
+      <thead>
+        <tr>
+          <th>Item Name</th>
+          <th>Serial Number</th>
+          <th>Quantity</th>
+          <th>Base Name</th>
+          <th>Location</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+
+  <script>
+    // Global variables
+    const token = localStorage.getItem('token');
+    let officerInfo = {
+      name: '',
+      base: null
+    };
+
+    // Initialize the application
+    async function init() {
+      if (!token) {
+        redirectToLogin();
+        return;
+      }
+
+      try {
+        await verifyToken();
+        await fetchOfficerInfo();
+        await loadRequests();
+        await loadInventory();
+        setupEventListeners();
+      } catch (error) {
+        console.error("Initialization error:", error);
+        showMessage("Error initializing dashboard", 'error');
+      }
+    }
+
+    // Verify token validity
+    async function verifyToken() {
+      try {
+        const res = await fetch('http://localhost:5000/api/users/me', {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+
+        if (!res.ok) {
+          throw new Error('Invalid token');
+        }
+
+        const data = await res.json();
+        if (!data.success || !data.user) {
+          throw new Error('Invalid user data');
+        }
+      } catch (error) {
+        redirectToLogin();
+      }
+    }
+
+    // Redirect to login page
+    function redirectToLogin() {
+      localStorage.removeItem('token');
+      window.location.href = 'login.html';
+    }
+
+    // Fetch officer information
+    async function fetchOfficerInfo() {
+      try {
+        const res = await fetch('http://localhost:5000/api/users/me', {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const data = await res.json();
+
+        if (data.success && data.user) {
+          officerInfo = {
+            name: data.user.name,
+            base: data.user.base
+          };
+          document.getElementById('welcomeHeader').textContent = `Welcome ${officerInfo.name}`;
+        }
+      } catch (error) {
+        console.error("Error fetching officer info:", error);
+        throw error;
+      }
+    }
+
+    // Load requests with optional filtering
+    async function loadRequests() {
+      const tbody = document.getElementById('requestTable');
+      const statusFilter = document.getElementById('statusFilter').value;
+
+      tbody.innerHTML = '<tr><td colspan="13" style="text-align: center;">Loading requests...</td></tr>';
+
+      try {
+        const res = await fetch('http://localhost:5000/api/requests/base', {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const data = await res.json();
+
+        if (res.ok && data.success && Array.isArray(data.requests)) {
+          const filteredRequests = statusFilter === 'all'
+            ? data.requests
+            : data.requests.filter(req => req.status === statusFilter);
+
+          renderRequests(filteredRequests);
+        } else {
+          throw new Error(data.message || 'Error loading requests');
+        }
+      } catch (error) {
+        console.error("Error loading requests:", error);
+        tbody.innerHTML = `<tr><td colspan="13" style="text-align: center; color: #ff3333;">${error.message}</td></tr>`;
+      }
+    }
+
+    // Render requests in the table
+    function renderRequests(requests) {
+      const tbody = document.getElementById('requestTable');
+      tbody.innerHTML = '';
+
+      if (requests.length === 0) {
+        const statusFilter = document.getElementById('statusFilter').value;
+        tbody.innerHTML = `<tr><td colspan="13" style="text-align: center;">No ${statusFilter.toLowerCase()} requests found</td></tr>`;
+        return;
+      }
+
+      requests.forEach(request => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = generateRequestRowHTML(request);
+        tbody.appendChild(tr);
+      });
+    }
+
+    // Generate HTML for a single request row
+    function generateRequestRowHTML(request) {
+      const status = getRequestStatus(request);
+      const actions = getRequestActions(request);
+      const returnStatus = getReturnStatus(request);
+
+      return `
+        <td>${request.soldierName || 'Unknown'}</td>
+        <td>${request.item?.name || 'N/A'}</td>
+        <td>${request.item?.serialNumber || 'N/A'}</td>
+        <td>${request.quantity}</td>
+        <td>${request.base?.name || officerInfo.base?.name || 'N/A'}</td>
+        <td>${formatDate(request.createdAt)}</td>
+        <td class="${status.class}">${status.text}</td>
+        <td>${formatDate(request.updatedAt)}</td>
+        <td>${request.description || '-'}</td>
+        <td>${request.rejectionReason || 'N/A'}</td>
+        <td>${request.officerName || '-'}</td>
+        <td>${actions || 'N/A'}</td>
+        <td>${returnStatus || 'N/A'}</td>
+      `;
+    }
+
+    // Get status information for a request
+    function getRequestStatus(request) {
+      return {
+        class: `status-${request.status?.toLowerCase() || 'pending'}`,
+        text: request.status || 'PENDING'
+      };
+    }
+
+    // Get action buttons for a request
+    function getRequestActions(request) {
+      if (request.status === 'Pending') {
+        return `
+          <button onclick="approveRequest('${request._id}')">Approve</button>
+          <button class="danger" onclick="showRejectionForm('${request._id}')">Reject</button>
+          <div id="rejection-${request._id}" class="rejection-form">
+            <textarea id="reason-${request._id}" placeholder="Enter rejection reason..."></textarea>
+            <button onclick="rejectRequest('${request._id}')">Submit Rejection</button>
+          </div>
+        `;
+      }
+      
+      if (request.status === 'Approved' && request.returnRequested && !request.returned) {
+        return `
+          <button class="return-approve" onclick="approveReturn('${request._id}')">Approve Return</button>
+          <button class="danger" onclick="showReturnRejectionForm('${request._id}')">Reject Return</button>
+          <div id="returnRejectionForm-${request._id}" class="rejection-form" style="display: none;">
+            <textarea id="returnRejectionReason-${request._id}" placeholder="Reason for rejecting return..."></textarea>
+            <button onclick="rejectReturn('${request._id}')">Submit</button>
+          </div>
+        `;
+      }
+      
+      return 'N/A';
+    }
+
+    // Get return status information
+    function getReturnStatus(request) {
+      if (request.returned) {
+        return '<span class="status-returned">Returned</span>';
+      }
+      
+      if (request.returnStatus === 'Rejected') {
+        return `<span class="status-return-rejected" title="${request.returnRejectionReason || 'No reason provided'}">
+          Return Rejected
+        </span>`;
+      }
+      
+      if (request.returnRequested) {
+        return '<span class="status-return-pending">Return Pending</span>';
+      }
+      
+      return 'N/A';
+    }
+
+    // Format date for display
+    function formatDate(dateString) {
+      if (!dateString) return 'N/A';
+      return new Date(dateString).toLocaleDateString();
+    }
+
+    // Show rejection form
+    function showRejectionForm(requestId) {
+      const form = document.getElementById(`rejection-${requestId}`);
+      if (form) {
+        form.style.display = form.style.display === 'none' ? 'block' : 'none';
+      }
+    }
+
+    // Show return rejection form
+    function showReturnRejectionForm(requestId) {
+      const form = document.getElementById(`returnRejectionForm-${requestId}`);
+      if (form) {
+        form.style.display = form.style.display === 'none' ? 'block' : 'none';
+      }
+    }
+
+    // Approve a request
+    async function approveRequest(requestId) {
+      if (!confirm("Are you sure you want to approve this request?")) return;
+
+      try {
+        const res = await fetch(`http://localhost:5000/api/requests/${requestId}`, {
+          method: 'PUT',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+          },
+          body: JSON.stringify({
+            status: 'Approved',
+            officerName: officerInfo.name
+          })
+        });
+
+        const data = await res.json();
+        if (res.ok && data.success) {
+          showMessage("Request approved successfully", 'success');
+          await loadRequests();
+        } else {
+          throw new Error(data.message || "Insufficient inventory to approve request");
+        }
+      } catch (error) {
+        console.error("Approval error:", error);
+        showMessage(error.message || "Error approving request", 'error');
+      }
+    }
+
+    // Reject a request
+    async function rejectRequest(requestId) {
+      const reason = document.getElementById(`reason-${requestId}`)?.value.trim();
+      if (!reason) {
+        showMessage("Please provide a rejection reason", 'error');
+        return;
+      }
+
+      if (!confirm("Are you sure you want to reject this request?")) return;
+
+      try {
+        const res = await fetch(`http://localhost:5000/api/requests/${requestId}`, {
+          method: 'PUT',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+          },
+          body: JSON.stringify({
+            status: 'Rejected',
+            rejectionReason: reason,
+            officerName: officerInfo.name
+          })
+        });
+
+        const data = await res.json();
+        if (res.ok && data.success) {
+          showMessage("Request rejected successfully", 'success');
+          await loadRequests();
+        } else {
+          throw new Error(data.message || "Failed to reject request");
+        }
+      } catch (error) {
+        console.error("Rejection error:", error);
+        showMessage(error.message || "Error rejecting request", 'error');
+      }
+    }
+
+    // Approve a return request
+    async function approveReturn(requestId) {
+      if (!confirm("Approve this return request?")) return;
+
+      try {
+        const res = await fetch(`http://localhost:5000/api/requests/approve-return/${requestId}`, {
+          method: 'PUT',
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        
+        const data = await res.json();
+        if (res.ok && data.success) {
+          alert('Return approved.');
+          loadRequests();
+        } else {
+          alert(data.msg || 'Failed to approve return.');
+        }
+      } catch (err) {
+        alert("Error approving return.");
+        console.error(err);
+      }
+    }
+
+    // Reject a return request
+    async function rejectReturn(requestId) {
+      const reasonInput = document.getElementById(`returnRejectionReason-${requestId}`);
+      const reason = reasonInput.value.trim();
+      
+      if (!reason) {
+        alert('Please enter a rejection reason');
+        return;
+      }
+
+      if (!confirm("Are you sure you want to reject this return request?")) return;
+
+      try {
+        const response = await fetch(`http://localhost:5000/api/requests/reject-return/${requestId}`, {
+          method: 'PUT',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+          },
+          body: JSON.stringify({
+            status: "Rejected",
+            rejectionReason: reason,
+            returnRequested: false,
+            returnStatus: 'Rejected',
+            officerName: officerInfo.name
+          })
+        });
+
+        const data = await response.json();
+        if (response.ok && data.success) {
+          alert('Return rejected successfully');
+          loadRequests();
+        } else {
+          alert(data.msg || 'Failed to reject return');
+        }
+      } catch (error) {
+        console.error('Error rejecting return:', error);
+        alert('Error rejecting return');
+      }
+    }
+
+    // Load inventory items
+    async function loadInventory() {
+      const tbody = document.querySelector('#inventoryTable tbody');
+      tbody.innerHTML = '<tr><td colspan="5" style="text-align: center;">Loading inventory...</td></tr>';
+
+      try {
+        const res = await fetch('http://localhost:5000/api/inventory', {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const data = await res.json();
+
+        if (res.ok && data.success && Array.isArray(data.inventory)) {
+          renderInventory(data.inventory);
+        } else {
+          throw new Error(data.message || 'Error loading inventory');
+        }
+      } catch (error) {
+        console.error("Error loading inventory:", error);
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align: center; color: #ff3333;">${error.message}</td></tr>`;
+      }
+    }
+
+    // Render inventory items
+    function renderInventory(inventory) {
+      const tbody = document.querySelector('#inventoryTable tbody');
+      tbody.innerHTML = '';
+
+      if (inventory.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="5" style="text-align: center;">No inventory items found</td></tr>';
+        return;
+      }
+
+      inventory.forEach(item => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${item.name || '-'}</td>
+          <td>${item.serialNumber || '-'}</td>
+          <td>${item.quantity ?? '-'}</td>
+          <td>${item.base?.name || '-'}</td>
+          <td>${item.base?.location || '-'}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    // Show profile popup
+    async function showProfile() {
+      try {
+        const res = await fetch('http://localhost:5000/api/users/me', {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const data = await res.json();
+
+        if (data.success && data.user) {
+          document.getElementById('profName').textContent = data.user.name;
+          document.getElementById('profEmail').textContent = data.user.email;
+          document.getElementById('profRole').textContent = data.user.role;
+          document.getElementById('profBase').textContent = data.user.base?.name || 'N/A';
+          document.getElementById('profilePopup').style.display = 'block';
+        }
+      } catch (error) {
+        console.error("Error loading profile:", error);
+        showMessage("Error loading profile", 'error');
+      }
+    }
+
+    // Show message to user
+    function showMessage(message, type = 'info') {
+      // Create or reuse a message element
+      let messageElement = document.getElementById('globalMessage');
+      if (!messageElement) {
+        messageElement = document.createElement('div');
+        messageElement.id = 'globalMessage';
+        messageElement.style.position = 'fixed';
+        messageElement.style.top = '80px';
+        messageElement.style.left = '50%';
+        messageElement.style.transform = 'translateX(-50%)';
+        messageElement.style.padding = '10px 20px';
+        messageElement.style.borderRadius = '4px';
+        messageElement.style.zIndex = '1000';
+        document.body.appendChild(messageElement);
+      }
+
+      messageElement.textContent = message;
+      messageElement.className = `message ${type}`;
+      
+      // Auto-hide after 5 seconds
+      setTimeout(() => {
+        messageElement.style.display = 'none';
+      }, 5000);
+    }
+
+    // Set up event listeners
+    function setupEventListeners() {
+      document.getElementById('profileBtn').addEventListener('click', showProfile);
+      document.getElementById('logoutBtn').addEventListener('click', redirectToLogin);
+    }
+
+    // Initialize the application when DOM is loaded
+    window.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>

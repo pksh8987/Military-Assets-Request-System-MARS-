@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- Prevent back-navigation after logout -->
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+<meta http-equiv="Pragma" content="no-cache" />
+<meta http-equiv="Expires" content="0" />
+
+  <meta charset="UTF-8">
+  <title>MARS Login</title>
+  <style>
+    body {
+      font-family: 'Arial', sans-serif;
+      background-color: #0a2e1f;
+      color: #d4af37;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      background-image: url('https://example.com/military-pattern.jpg');
+      background-size: cover;
+    }
+
+    h2 {
+      color: #d4af37;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      text-shadow: 1px 1px 2px #000;
+      margin-bottom: 30px;
+    }
+
+    #loginForm {
+      background-color: rgba(10, 46, 31, 0.8);
+      border: 2px solid #d4af37;
+      border-radius: 5px;
+      padding: 30px;
+      width: 300px;
+      box-shadow: 0 0 15px rgba(0, 0, 0, 0.5);
+    }
+
+    label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: bold;
+      color: #d4af37;
+    }
+
+    input[type="email"],
+    input[type="password"] {
+      width: 100%;
+      padding: 10px;
+      margin-bottom: 20px;
+      border: 1px solid #d4af37;
+      border-radius: 3px;
+      background-color: #0a2e1f;
+      color: white;
+      box-sizing: border-box;
+    }
+
+    button[type="submit"] {
+      width: 100%;
+      padding: 12px;
+      background-color: #d4af37;
+      color: #0a2e1f;
+      border: none;
+      border-radius: 3px;
+      cursor: pointer;
+      font-weight: bold;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      transition: background-color 0.3s;
+    }
+
+    button[type="submit"]:hover {
+      background-color: #f1c40f;
+    }
+
+    #status {
+      margin-top: 20px;
+      color: #e74c3c;
+      text-align: center;
+      min-height: 20px;
+    }
+
+    .logo-container {
+      width: 150px;
+      height: 150px;
+      margin-bottom: 20px;
+      border-radius: 50%;
+      border: 3px solid #d4af37;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 10px rgba(212, 175, 55, 0.7);
+      background: linear-gradient(135deg, rgba(212, 175, 55, 0.2), rgba(10, 46, 31, 0.8));
+    }
+
+    .logo {
+      width: 80%;
+      height: 80%;
+      object-fit: contain;
+      filter: sepia(100%) saturate(500%) hue-rotate(5deg) brightness(0.9) contrast(1.2);
+    }
+  </style>
+</head>
+<body>
+  <div class="logo-container">
+    <img src="arlogomy.jpg" alt="MARS Logo" class="logo">
+  </div>
+  <h2>Login to MARS</h2>
+  <form id="loginForm">
+    <label>Email:</label>
+    <input type="email" id="email" required />
+
+    <label>Password:</label>
+    <input type="password" id="password" required />
+
+    <button type="submit">ACCESS SYSTEM</button>
+  </form>
+
+  <div id="status"></div>
+
+  <script>
+    window.addEventListener("pageshow", function(event) {
+  if (event.persisted || (window.performance && window.performance.navigation.type === 2)) {
+    // This means page was loaded from cache
+    window.location.reload();
+  }
+});
+
+    document.getElementById('loginForm').addEventListener('submit', async function (e) {
+      e.preventDefault();
+      const email = document.getElementById('email').value;
+      const password = document.getElementById('password').value;
+      const statusDiv = document.getElementById('status');
+
+      // Clear previous status
+      statusDiv.textContent = '';
+      statusDiv.style.color = '#e74c3c';
+
+      try {
+        const res = await fetch('http://localhost:5000/api/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, password })
+        });
+
+        const data = await res.json();
+
+        if (res.ok && data.token) {
+          localStorage.setItem('token', data.token);
+          localStorage.setItem('userRole', data.user.role);
+
+          // Show success message briefly before redirect
+          statusDiv.textContent = 'Access granted. Redirecting...';
+          statusDiv.style.color = '#2ecc71';
+
+          // Redirect based on role
+          setTimeout(() => {
+            if (data.user.role === 'admin') {
+              window.location.href = 'admin.html';
+            } else if (data.user.role === 'officer') {
+              window.location.href = 'officer.html';
+            } else if (data.user.role === 'soldier') {
+              window.location.href = 'soldier.html';
+            } else {
+              statusDiv.textContent = 'Unknown role. Contact support.';
+              statusDiv.style.color = '#e74c3c';
+            }
+          }, 1000);
+        } else {
+          statusDiv.textContent = data.message || 'Access denied. Invalid credentials.';
+        }
+      } catch (err) {
+        console.error(err);
+        statusDiv.textContent = 'System error. Try again later.';
+      }
+    });
+  </script>
+</body>
+</html>

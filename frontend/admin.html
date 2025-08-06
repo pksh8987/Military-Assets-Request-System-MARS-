@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Admin Panel - Military Asset & Request System</title>
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    :root {
+      --primary: #000000; /* Black */
+      --secondary: #1a1a1a; /* Dark Gray */
+      --accent: #d4af37; /* Gold */
+      --light: #333333; /* Light Black */
+      --danger: #8B0000; /* Dark Red */
+      --success: #006400; /* Dark Green */
+      --text-light: #d4af37; /* Gold text */
+      --text-dark: #000000; /* Black text */
+    }
+    
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      margin: 0;
+      padding: 0;
+      background-color: #121212;
+      color: var(--text-light);
+    }
+    
+    .header {
+      background-color: var(--primary);
+      color: var(--text-light);
+      padding: 15px 20px;
+      display: flex;
+      align-items: center;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.5);
+      border-bottom: 2px solid var(--accent);
+    }
+    
+    .header img.logo {
+      height: 50px;
+      margin-right: 15px;
+      filter: sepia(100%) saturate(500%) hue-rotate(10deg);
+    }
+    
+    .header h1 {
+      margin: 0;
+      font-size: 1.5rem;
+      letter-spacing: 1px;
+      text-shadow: 1px 1px 2px rgba(0,0,0,0.7);
+    }
+    
+    .top-right-buttons {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      display: flex;
+      gap: 10px;
+    }
+    
+    button {
+      background-color: var(--primary);
+      color: var(--text-light);
+      border: 1px solid var(--accent);
+      padding: 8px 15px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-weight: 500;
+      transition: all 0.3s;
+      letter-spacing: 0.5px;
+    }
+    
+    button:hover {
+      background-color: var(--accent);
+      color: var(--text-dark);
+      box-shadow: 0 0 8px var(--accent);
+    }
+    
+    #logoutBtn {
+      background-color: var(--danger);
+      color: white;
+      border: 1px solid #ff0000;
+    }
+    
+    #logoutBtn:hover {
+      background-color: #ff0000;
+      box-shadow: 0 0 8px #ff0000;
+    }
+    
+    #profilePopup {
+      display: none;
+      position: fixed;
+      top: 70px;
+      right: 20px;
+      background-color: var(--primary);
+      padding: 20px;
+      border-radius: 8px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+      width: 280px;
+      z-index: 1000;
+      border: 1px solid var(--accent);
+    }
+    
+    #profilePopup h3 {
+      margin-top: 0;
+      color: var(--accent);
+      border-bottom: 1px solid var(--accent);
+      padding-bottom: 10px;
+      letter-spacing: 1px;
+    }
+    
+    #profilePopup p {
+      margin: 8px 0;
+      color: var(--text-light);
+    }
+    
+    #profilePopup p strong {
+      color: var(--accent);
+    }
+    
+    #profilePopup button {
+      width: 100%;
+      margin-top: 15px;
+    }
+    
+    .container {
+      max-width: 1200px;
+      margin: 20px auto;
+      padding: 0 20px;
+    }
+    
+    .welcome-text {
+      background-color: var(--primary);
+      padding: 15px;
+      border-radius: 8px;
+      margin: 20px 0;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.5);
+      border: 1px solid var(--accent);
+      text-align: center;
+    }
+    
+    .welcome-text h2 {
+      color: var(--accent);
+      margin: 0;
+      letter-spacing: 1px;
+    }
+    
+    .section {
+      background-color: var(--secondary);
+      border-radius: 8px;
+      padding: 20px;
+      margin-bottom: 30px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.5);
+      border: 1px solid var(--accent);
+    }
+    
+    .section h2, .section h3 {
+      color: var(--accent);
+      margin-top: 0;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--accent);
+      letter-spacing: 1px;
+    }
+    
+    .form-group {
+      margin-bottom: 15px;
+    }
+    
+    label {
+      display: block;
+      margin-bottom: 5px;
+      font-weight: 500;
+      color: var(--accent);
+    }
+    
+    input, select {
+      width: 100%;
+      padding: 10px;
+      background-color: #333;
+      border: 1px solid var(--accent);
+      border-radius: 4px;
+      box-sizing: border-box;
+      font-family: inherit;
+      color: white;
+    }
+    
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--danger);
+      box-shadow: 0 0 5px var(--danger);
+    }
+    
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 15px;
+      border: 1px solid var(--accent);
+    }
+    
+    th, td {
+      padding: 12px 15px;
+      text-align: left;
+      border-bottom: 1px solid var(--accent);
+      color: var(--text-light);
+    }
+    
+    th {
+      background-color: var(--primary);
+      color: var(--accent);
+      font-weight: 500;
+      letter-spacing: 1px;
+    }
+    
+    tr:nth-child(even) {
+      background-color: var(--light);
+    }
+    
+    tr:hover {
+      background-color: #444;
+    }
+    
+    .status-message {
+      margin-top: 10px;
+      padding: 10px;
+      border-radius: 4px;
+      border: 1px solid;
+    }
+    
+    .success {
+      background-color: rgba(0, 100, 0, 0.3);
+      color: #90EE90;
+      border-color: var(--success);
+    }
+    
+    .error {
+      background-color: rgba(139, 0, 0, 0.3);
+      color: #ff9999;
+      border-color: var(--danger);
+    }
+    
+    hr {
+      border: 0;
+      height: 1px;
+      background-color: var(--accent);
+      margin: 30px 0;
+    }
+    
+    @media (max-width: 768px) {
+      .header {
+        flex-direction: column;
+        text-align: center;
+      }
+      
+      .header img.logo {
+        margin-right: 0;
+        margin-bottom: 10px;
+      }
+      
+      .top-right-buttons {
+        position: static;
+        justify-content: center;
+        margin-top: 15px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <img src="arlogomy.jpg" alt="Logo" class="logo">
+    <h1>Military Asset & Request System</h1>
+    <div class="top-right-buttons">
+      <button id="profileBtn">👤 Profile</button>
+      <button id="logoutBtn">Logout</button>
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="welcome-text">
+      <h2 id="welcomeText">Welcome Admin</h2>
+    </div>
+
+    <!-- Profile Popup Modal -->
+    <div id="profilePopup">
+      <h3>User Profile</h3> 
+      <p><strong>Name:</strong> <span id="profName">Praveen Sharma</span></p>
+      <p><strong>Email:</strong> <span id="profEmail">praveen2000prakash@gmail.com</span></p>
+      <p><strong>Role:</strong> <span id="profRole">Admin</span></p>
+      <p><strong>Base:</strong> <span id="profBase">N/A</span></p>
+      <button onclick="document.getElementById('profilePopup').style.display='none'">Close</button>
+    </div>
+
+    <!-- Create Base Section -->
+    <div class="section">
+      <h2>Create Military Base</h2>
+      <div class="form-group">
+        <label for="baseName">Base Name:</label>
+        <input type="text" id="baseName" placeholder="e.g., Eastern Command">
+      </div>
+      <div class="form-group">
+        <label for="baseLocation">Location:</label>
+        <input type="text" id="baseLocation" placeholder="e.g., Kolkata">
+      </div>
+      <button onclick="createBase()">Create Base</button>
+      <div id="baseStatus" class="status-message"></div>
+    </div>
+
+    <!-- Create Inventory Section -->
+    <div class="section">
+      <h2>Create Inventory Item</h2>
+      <div class="form-group">
+        <label for="itemName">Item Name</label>
+        <input type="text" id="itemName" placeholder="e.g., AK-47">
+      </div>
+      <div class="form-group">
+        <label for="itemQty">Quantity</label>
+        <input type="number" id="itemQty" placeholder="e.g., 5">
+      </div>
+      <div class="form-group">
+        <label for="serialNumber">Serial Number</label>
+        <input type="text" id="serialNumber" placeholder="e.g., 2529">
+      </div>
+      <div class="form-group">
+        <label for="itemBaseSelect">Select Base</label>
+        <select id="itemBaseSelect">
+          <option value="">--Select a base--</option>
+        </select>
+      </div>
+      <button onclick="createItem()">Create Item</button>
+      <div id="itemStatus" class="status-message"></div>
+    </div>
+
+    <!-- User Management Section -->
+    <div class="section">
+      <h2>User Management</h2>
+      
+      <h3>Add Soldier/Officer/Admin</h3>
+      <div class="form-group">
+        <label for="userName">Name:</label>
+        <input type="text" id="userName" placeholder="e.g., Rahul Verma">
+      </div>
+      <div class="form-group">
+        <label for="userEmail">Email:</label>
+        <input type="email" id="userEmail" placeholder="e.g., rahul@example.com">
+      </div>
+      <div class="form-group">
+        <label for="userPassword">Password:</label>
+        <input type="password" id="userPassword" placeholder="Enter password">
+      </div>
+      <div class="form-group">
+        <label for="userRole">Role:</label>
+        <select id="userRole">
+          <option value="">--Select Role--</option>
+          <option value="soldier">Soldier</option>
+          <option value="officer">Officer</option>
+          <option value="admin">Admin</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="userBaseSelect">Assign to Base:</label>
+        <select id="userBaseSelect">
+          <option value="">--Select a Base--</option>
+        </select>
+      </div>
+      <button onclick="createUser()">Add User</button>
+      <div id="userStatus" class="status-message"></div>
+      
+      <h3>All Registered Users</h3>
+      <button onclick="loadUsers()">Refresh Users</button>
+      <table id="userTable">
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Role</th>
+            <th>Base</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+
+    <!-- Inventory Management Section -->
+    <div class="section">
+      <h2>Inventory Management</h2>
+      <button onclick="loadInventory()">Refresh Inventory</button>
+      <table id="inventoryTable">
+        <thead>
+          <tr>
+            <th>Item</th>
+            <th>Quantity</th>
+            <th>Serial Number</th>
+            <th>Base</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    window.addEventListener("pageshow", function(event) {
+  if (event.persisted || (window.performance && window.performance.navigation.type === 2)) {
+    // This means page was loaded from cache
+    window.location.reload();
+  }
+});
+
+async function verifyTokenAndRedirect() {
+  const token = localStorage.getItem('token');
+  if (!token) {
+    window.location.href = 'login.html';
+    return;
+  }
+
+  try {
+    const res = await fetch('http://localhost:5000/api/users/me', {
+      headers: { 'Authorization': `Bearer ${token}` }
+    });
+    const data = await res.json();
+
+    if (!res.ok || !data.success || !data.user) {
+      localStorage.removeItem('token');
+      window.location.href = 'login.html';
+    }
+  } catch (err) {
+    localStorage.removeItem('token');
+    window.location.href = 'login.html';
+  }
+}
+
+
+    // Create Base
+    async function createBase() {
+      const name = document.getElementById('baseName').value.trim();
+      const location = document.getElementById('baseLocation').value.trim();
+      const token = localStorage.getItem('token');
+      const status = document.getElementById('baseStatus');
+
+      if (!name || !location) {
+        status.textContent = "All fields are required.";
+        status.className = "status-message error";
+        return;
+      }
+
+      try {
+        const res = await fetch('http://localhost:5000/api/bases', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+          },
+          body: JSON.stringify({ name, location })
+        });
+
+        const data = await res.json();
+        if (res.ok && data.success) {
+          status.textContent = "Base created successfully.";
+          status.className = "status-message success";
+          document.getElementById('baseName').value = '';
+          document.getElementById('baseLocation').value = '';
+          await loadBases(); // Refresh base dropdowns
+        } else {
+          status.textContent = data.message || "Failed to create base.";
+          status.className = "status-message error";
+        }
+      } catch (err) {
+        console.error(err);
+        status.textContent = "Server error.";
+        status.className = "status-message error";
+      }
+    }
+
+    // Create User
+    async function createUser() {
+      const name = document.getElementById('userName').value.trim();
+      const email = document.getElementById('userEmail').value.trim();
+      const password = document.getElementById('userPassword').value.trim();
+      const role = document.getElementById('userRole').value;
+      const base = document.getElementById('userBaseSelect').value;
+      const token = localStorage.getItem('token');
+      const status = document.getElementById('userStatus');
+
+      if (!name || !email || !password || !role || !base) {
+        status.textContent = "All fields are required.";
+        status.className = "status-message error";
+        return;
+      }
+
+      try {
+        const res = await fetch('http://localhost:5000/api/users', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+          },
+          body: JSON.stringify({ name, email, password, role, base })
+        });
+
+        const data = await res.json();
+        if (res.ok && data.success) {
+          status.textContent = "User registered successfully.";
+          status.className = "status-message success";
+          ['userName', 'userEmail', 'userPassword'].forEach(id => document.getElementById(id).value = '');
+          document.getElementById('userRole').value = '';
+          document.getElementById('userBaseSelect').value = '';
+          await loadUsers(); // Refresh user list
+        } else {
+          status.textContent = data.message || "Failed to register user.";
+          status.className = "status-message error";
+        }
+      } catch (err) {
+        console.error("Error registering user:", err);
+        status.textContent = "Server error.";
+        status.className = "status-message error";
+      }
+    }
+
+    // Create Inventory Item
+    async function createItem() {
+      const name = document.getElementById('itemName').value.trim();
+      const quantity = parseInt(document.getElementById('itemQty').value.trim());
+      const serialNumber = document.getElementById('serialNumber').value.trim();
+      const baseId = document.getElementById('itemBaseSelect').value;
+      const token = localStorage.getItem('token');
+      const status = document.getElementById('itemStatus');
+
+      if (!name || !quantity || !serialNumber || !baseId) {
+        status.textContent = "All fields are required.";
+        status.className = "status-message error";
+        return;
+      }
+
+      try {
+        const res = await fetch('http://localhost:5000/api/inventory', {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${token}`,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({ name, quantity, serialNumber, base: baseId })
+        });
+
+        const data = await res.json();
+        if (res.ok || data.success) {
+          status.textContent = `Item "${name}" added successfully!`;
+          status.className = "status-message success";
+          ['itemName', 'itemQty', 'serialNumber'].forEach(id => document.getElementById(id).value = '');
+          document.getElementById('itemBaseSelect').value = '';
+          await loadInventory(); // Refresh inventory list
+        } else {
+          status.textContent = data.message || "Failed to create item.";
+          status.className = "status-message error";
+        }
+      } catch (err) {
+        console.error(err);
+        status.textContent = "Server error.";
+        status.className = "status-message error";
+      }
+    }
+
+    // Load Bases into Dropdowns
+    async function loadBases() {
+      const token = localStorage.getItem('token');
+      const baseSelects = [
+        document.getElementById('itemBaseSelect'),
+        document.getElementById('userBaseSelect')
+      ];
+
+      try {
+        const res = await fetch('http://localhost:5000/api/bases', {
+          headers: {
+            'Authorization': `Bearer ${token}`
+          }
+        });
+
+        const data = await res.json();
+        const bases = Array.isArray(data) ? data : data.bases;
+
+        baseSelects.forEach(select => {
+          if (!select) return;
+          select.innerHTML = '<option value="">--Select a base--</option>';
+          bases.forEach(base => {
+            const option = document.createElement('option');
+            option.value = base._id;
+            option.textContent = `${base.name} (${base.location})`;
+            select.appendChild(option);
+          });
+        });
+      } catch (err) {
+        console.error("Error loading bases:", err);
+      }
+    }
+
+    // Load All Users
+    async function loadUsers() {
+      const token = localStorage.getItem('token');
+      const tableBody = document.querySelector('#userTable tbody');
+
+      try {
+        const res = await fetch('http://localhost:5000/api/users', {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+
+        const data = await res.json();
+        if (!data.success) throw new Error(data.msg || 'Failed to fetch users.');
+
+        tableBody.innerHTML = '';
+
+        data.users.forEach(user => {
+          const row = document.createElement('tr');
+          row.innerHTML = `
+            <td>${user.name}</td>
+            <td>${user.email}</td>
+            <td>${user.role}</td>
+            <td>${user.base ? `${user.base.name} (${user.base.location})` : '—'}</td>
+          `;
+          tableBody.appendChild(row);
+        });
+      } catch (err) {
+        console.error('Error loading users:', err);
+      }
+    }
+
+    // Load All Inventory Items
+    async function loadInventory() {
+      const token = localStorage.getItem('token');
+      const table = document.querySelector('#inventoryTable tbody');
+      table.innerHTML = '';
+
+      try {
+        const res = await fetch('http://localhost:5000/api/inventory', {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+
+        const data = await res.json();
+        const items = Array.isArray(data) ? data : data.inventory;
+
+        items.forEach(item => {
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td>${item.name}</td>
+            <td>${item.quantity}</td>
+            <td>${item.serialNumber}</td>
+            <td>${item.base?.name || 'N/A'}</td>
+          `;
+          table.appendChild(tr);
+        });
+
+      } catch (err) {
+        console.error("Error loading inventory:", err);
+      }
+    }
+
+    async function loadAdminInfo() {
+      const token = localStorage.getItem('token');
+
+      try {
+        const res = await fetch('http://localhost:5000/api/users/me', {
+          headers: {
+            'Authorization': `Bearer ${token}`
+          }
+        });
+
+        const data = await res.json();
+
+        if (res.ok && data.success && data.user) {
+          const name = data.user.name;
+          document.getElementById('welcomeText').textContent = `Welcome ${name}`;
+        } else {
+          console.error("Failed to fetch admin info.");
+        }
+      } catch (err) {
+        console.error("Error fetching admin details:", err);
+      }
+    }
+
+    async function getProfile() {
+      const res = await fetch('http://localhost:5000/api/users/me', {
+        headers: { 'Authorization': `Bearer ${localStorage.getItem('token')}` }
+      });
+      const data = await res.json();
+
+      if (data.success && data.user) {
+        const user = data.user;
+        document.getElementById('profName').textContent = user.name;
+        document.getElementById('profEmail').textContent = user.email;
+        document.getElementById('profRole').textContent = user.role;
+
+        // Handle base info only if it exists
+        const base = user.base;
+        document.getElementById('profBase').textContent = base
+          ? `${base.name} (${base.location})`
+          : 'Not assigned (Admin)';
+      } else {
+        alert('Failed to fetch profile');
+      }
+    }
+
+    // Event Listeners
+    document.getElementById('profileBtn').addEventListener('click', () => {
+      const isVisible = document.getElementById('profilePopup').style.display === 'block';
+      document.getElementById('profilePopup').style.display = isVisible ? 'none' : 'block';
+      if (!isVisible) getProfile();
+    });
+
+    document.getElementById('logoutBtn').addEventListener('click', () => {
+      localStorage.removeItem('token'); // Remove JWT
+      alert('You have been logged out');
+      window.location.href = '/frontend/login.html'; // Redirect to login page
+    });
+
+    // Initialize All Data on Page Load
+    window.addEventListener('DOMContentLoaded', () => {
+      loadBases();
+      loadUsers();
+      loadInventory();
+      loadAdminInfo();
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Cache-Control" content="no-store">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Soldier Dashboard -  Military Asset & Request System</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    /* Base Styles */
+    body {
+      background-color: #0a0a0a;
+      color: #d4af37;
+      font-family: 'Arial', sans-serif;
+      margin: 0;
+      padding: 0;
+    }
+    
+    /* Header Styles */
+    .header {
+      height: 70px;
+      padding: 5px 20px;
+      background-color: #000000;
+      border-bottom: 2px solid #d4af37;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 2px 10px rgba(212, 175, 55, 0.2);
+    }
+    
+    .logo {
+      height: 45px;
+      margin-right: 15px;
+    }
+    
+    .header h1 {
+      color: #d4af37;
+      font-size: 1.8rem;
+      margin: 0;
+      text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+    }
+    
+    .top-right-buttons {
+      display: flex;
+      gap: 10px;
+    }
+    
+    /* Main Content Styles */
+    .container {
+      max-width: 1200px;
+      margin: 20px auto;
+      padding: 20px;
+    }
+    
+    h2, h3 {
+      color: #d4af37;
+      border-bottom: 1px solid #d4af37;
+      padding-bottom: 8px;
+    }
+    
+    /* Form Styles */
+    .request-form {
+      background-color: rgba(10, 10, 10, 0.9);
+      border: 1px solid #d4af37;
+      padding: 20px;
+      margin-bottom: 30px;
+      border-radius: 5px;
+      box-shadow: 0 0 15px rgba(212, 175, 55, 0.1);
+    }
+    
+    .form-group {
+      margin-bottom: 15px;
+    }
+    
+    .form-group label {
+      display: block;
+      color: #d4af37;
+      margin-bottom: 8px;
+      font-weight: bold;
+    }
+    
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      width: 100%;
+      padding: 10px;
+      background-color: #000000;
+      border: 1px solid #d4af37;
+      color: #d4af37;
+      border-radius: 4px;
+    }
+    
+    .form-group textarea {
+      min-height: 80px;
+    }
+    
+    /* Table Styles */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 20px;
+      border: 1px solid #d4af37;
+    }
+    
+    th {
+      background-color: #000000;
+      color: #d4af37;
+      padding: 12px;
+      text-align: left;
+      border-bottom: 2px solid #d4af37;
+    }
+    
+    td {
+      padding: 10px;
+      border-bottom: 1px solid #333;
+      color: #d4af37;
+      background-color: #0a0a0a;
+    }
+    
+    tr:hover td {
+      background-color: #1a1a1a;
+    }
+    
+    /* Button Styles */
+    button {
+      background: linear-gradient(to bottom, #000000, #1a1a1a);
+      color: #d4af37;
+      border: 1px solid #d4af37;
+      padding: 8px 16px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-weight: bold;
+      transition: all 0.3s ease;
+    }
+    
+    button:hover {
+      background: linear-gradient(to bottom, #1a1a1a, #000000);
+      box-shadow: 0 0 8px rgba(212, 175, 55, 0.4);
+    }
+    
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+    
+    /* Status Colors */
+    .status-pending {
+      color: #d4af37;
+      font-weight: bold;
+    }
+    
+    .status-approved {
+      color: #00aa00;
+      font-weight: bold;
+    }
+    
+    .status-rejected {
+      color: #ff3333;
+      font-weight: bold;
+    }
+    
+    .status-return-rejected {
+      color: #ff3333;
+      font-weight: bold;
+    }
+    
+    .status-return-pending {
+      color: #d4af37;
+      font-weight: bold;
+    }
+    
+    .status-returned {
+      color: #0088cc;
+      font-weight: bold;
+    }
+    
+    /* Profile Popup */
+    #profilePopup {
+      display: none;
+      position: fixed;
+      top: 70px;
+      right: 20px;
+      background-color: #000000;
+      padding: 20px;
+      border: 1px solid #d4af37;
+      border-radius: 5px;
+      z-index: 1000;
+      width: 280px;
+      box-shadow: 0 0 15px rgba(212, 175, 55, 0.3);
+    }
+    
+    /* Responsive Design */
+    @media (max-width: 768px) {
+      .header {
+        flex-direction: column;
+        height: auto;
+        padding: 10px;
+      }
+      
+      .header h1 {
+        font-size: 1.5rem;
+        margin: 10px 0;
+      }
+      
+      table {
+        display: block;
+        overflow-x: auto;
+      }
+    }
+    
+    /* Message Styles */
+    .message {
+      margin-top: 10px;
+      padding: 10px;
+      border-radius: 4px;
+    }
+    
+    .success {
+      background-color: rgba(0, 170, 0, 0.2);
+      color: #00aa00;
+    }
+    
+    .error {
+      background-color: rgba(255, 51, 51, 0.2);
+      color: #ff3333;
+    }
+  </style>
+</head>
+<body>
+  <!-- Header -->
+  <div class="header">
+    <div style="display: flex; align-items: center;">
+      <img src="arlogomy.jpg" alt="Logo" class="logo">
+      <h1>Military Asset & Request System</h1>
+    </div>
+    <div class="top-right-buttons">
+      <button id="profileBtn">👤 Profile</button>
+      <button id="logoutBtn" style="color: #ff3333;">Logout</button>
+    </div>
+  </div>
+
+  <!-- Profile Popup -->
+  <div id="profilePopup">
+    <h3>User Profile</h3>
+    <p><strong>Name:</strong> <span id="profName"></span></p>
+    <p><strong>Email:</strong> <span id="profEmail"></span></p>
+    <p><strong>Role:</strong> <span id="profRole"></span></p>
+    <p><strong>Base:</strong> <span id="profBase"></span></p>
+    <button onclick="document.getElementById('profilePopup').style.display='none'" 
+            style="width: 100%; margin-top: 15px;">
+      Close
+    </button>
+  </div>
+
+  <div class="container">
+    <h2 id="welcomeHeader">Welcome Soldier</h2>
+
+    <!-- Request Form -->
+    <div class="request-form">
+      <h3>Request Inventory Item</h3>
+      <div class="form-group">
+        <label for="itemSelect">Select Item:</label>
+        <select id="itemSelect">
+          <option value="">--Select--</option>
+        </select>
+      </div>
+      
+      <div class="form-group">
+        <label for="quantity">Quantity:</label>
+        <input type="number" id="quantity" min="1" value="1">
+      </div>
+      
+      <div class="form-group">
+        <label for="description">Description:</label>
+        <textarea id="description" placeholder="State your operational need for this item"></textarea>
+      </div>
+      
+      <button onclick="submitRequest()">Submit Request</button>
+      <div id="requestStatus" class="message"></div>
+    </div>
+
+    <!-- Request Table -->
+    <div>
+      <div style="display: flex; justify-content: space-between; align-items: center;">
+        <h3 style="margin-bottom: 0;">My Requests</h3>
+        <button onclick="loadRequests()">Refresh Requests</button>
+      </div>
+      <table id="requestTable">
+        <thead>
+          <tr>
+            <th>Item</th>
+            <th>Serial</th>
+            <th>Qty</th>
+            <th>Base</th>
+            <th>Submitted</th>
+            <th>Status</th>
+            <th>Updated</th>
+            <th>Reason</th>
+            <th>Officer</th>
+            <th>Description</th>
+            <th>Return</th>
+          </tr>
+        </thead>
+        <tbody id="requestTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    // Global variables
+    const token = localStorage.getItem('token');
+    let soldierInfo = {
+      name: '',
+      base: null
+    };
+
+    // Initialize the application
+    async function init() {
+      if (!token) {
+        redirectToLogin();
+        return;
+      }
+
+      try {
+        await verifyToken();
+        await fetchSoldierInfo();
+        await loadInventoryOptions();
+        await loadRequests();
+        setupEventListeners();
+      } catch (error) {
+        console.error("Initialization error:", error);
+        showMessage("Error initializing dashboard", 'error');
+      }
+    }
+
+    // Verify token validity
+    async function verifyToken() {
+      try {
+        const res = await fetch('http://localhost:5000/api/users/me', {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+
+        if (!res.ok) {
+          throw new Error('Invalid token');
+        }
+
+        const data = await res.json();
+        if (!data.success || !data.user) {
+          throw new Error('Invalid user data');
+        }
+      } catch (error) {
+        redirectToLogin();
+      }
+    }
+
+    // Redirect to login page
+    function redirectToLogin() {
+      localStorage.removeItem('token');
+      window.location.href = 'login.html';
+    }
+
+    // Fetch soldier information
+    async function fetchSoldierInfo() {
+      try {
+        const res = await fetch('http://localhost:5000/api/users/me', {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const data = await res.json();
+
+        if (data.success && data.user) {
+          soldierInfo = {
+            name: data.user.name,
+            base: data.user.base
+          };
+          document.getElementById('welcomeHeader').textContent = `Welcome ${soldierInfo.name}`;
+        }
+      } catch (error) {
+        console.error("Error fetching soldier info:", error);
+        throw error;
+      }
+    }
+
+    // Load inventory items for dropdown
+    async function loadInventoryOptions() {
+      const select = document.getElementById('itemSelect');
+      select.innerHTML = '<option value="">--Select--</option>';
+
+      try {
+        const res = await fetch('http://localhost:5000/api/inventory', {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const data = await res.json();
+
+        if (data.success && Array.isArray(data.inventory)) {
+          data.inventory.forEach(item => {
+            const option = document.createElement('option');
+            option.value = item._id;
+            option.textContent = `${item.name} (${item.serialNumber})`;
+            select.appendChild(option);
+          });
+        }
+      } catch (error) {
+        console.error("Error loading inventory:", error);
+        showMessage("Failed to load inventory items", 'error');
+      }
+    }
+
+    // Submit new request
+    async function submitRequest() {
+      const itemSelect = document.getElementById('itemSelect');
+      const quantityInput = document.getElementById('quantity');
+      const descriptionInput = document.getElementById('description');
+      const statusDiv = document.getElementById('requestStatus');
+
+      // Validate inputs
+      if (!itemSelect.value || !quantityInput.value) {
+        showMessage("Please select item and quantity", 'error');
+        return;
+      }
+
+      try {
+        const res = await fetch('http://localhost:5000/api/requests', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+          },
+          body: JSON.stringify({
+            item: itemSelect.value,
+            quantity: quantityInput.value,
+            description: descriptionInput.value,
+            base: soldierInfo.base?._id
+          })
+        });
+
+        const data = await res.json();
+        if (res.ok && data.success) {
+          showMessage("Request submitted successfully!", 'success');
+          // Clear form
+          itemSelect.value = '';
+          quantityInput.value = '1';
+          descriptionInput.value = '';
+          // Refresh requests
+          await loadRequests();
+        } else {
+          showMessage(data.message || "Failed to submit request", 'error');
+        }
+      } catch (error) {
+        console.error("Request submission error:", error);
+        showMessage("Error submitting request", 'error');
+      }
+    }
+
+    // Load all requests for the soldier
+    async function loadRequests() {
+      const tbody = document.getElementById('requestTableBody');
+      tbody.innerHTML = '<tr><td colspan="11" style="text-align: center;">Loading requests...</td></tr>';
+
+      try {
+        const res = await fetch('http://localhost:5000/api/requests', {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const data = await res.json();
+
+        if (res.ok && data.success && Array.isArray(data.requests)) {
+          renderRequests(data.requests);
+        } else {
+          throw new Error(data.message || 'Error loading requests');
+        }
+      } catch (error) {
+        console.error("Error loading requests:", error);
+        tbody.innerHTML = `<tr><td colspan="11" style="text-align: center; color: #ff3333;">${error.message}</td></tr>`;
+      }
+    }
+
+    // Render requests in the table
+    function renderRequests(requests) {
+      const tbody = document.getElementById('requestTableBody');
+      tbody.innerHTML = '';
+
+      if (requests.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="11" style="text-align: center;">No requests found</td></tr>';
+        return;
+      }
+
+      requests.forEach(request => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = generateRequestRowHTML(request);
+        tbody.appendChild(tr);
+      });
+    }
+
+    // Generate HTML for a single request row
+    function generateRequestRowHTML(request) {
+      const status = getRequestStatus(request);
+      const returnAction = getReturnAction(request);
+
+      return `
+        <td>${request.item?.name || 'N/A'}</td>
+        <td>${request.item?.serialNumber || 'N/A'}</td>
+        <td>${request.quantity}</td>
+        <td>${request.base?.name || 'N/A'}</td>
+        <td>${formatDate(request.createdAt)}</td>
+        <td class="${status.class}">${status.text}</td>
+        <td>${formatDate(request.updatedAt)}</td>
+        <td>${request.rejectionReason || '-'}</td>
+        <td>${request.officerName || '-'}</td>
+        <td>${request.description || '-'}</td>
+        <td>${returnAction}</td>
+      `;
+    }
+
+    // Get status information for a request
+    function getRequestStatus(request) {
+      if (request.returnStatus === 'Rejected') {
+        return {
+          class: 'status-return-rejected',
+          text: 'Return Rejected'
+        };
+      }
+      
+      if (request.returnRequested) {
+        return {
+          class: 'status-return-pending',
+          text: 'Return Pending'
+        };
+      }
+      
+      if (request.returned) {
+        return {
+          class: 'status-returned',
+          text: 'Returned'
+        };
+      }
+      
+      return {
+        class: `status-${request.status?.toLowerCase() || 'pending'}`,
+        text: request.status || 'PENDING'
+      };
+    }
+
+    // Get return action button/status
+    function getReturnAction(request) {
+      if (request.status !== 'Approved') return '-';
+      
+      if (request.returnStatus === 'Rejected') {
+        return `<span class="status-return-rejected" title="${request.rejectionReason || 'No reason provided'}">
+          Return Rejected
+        </span>`;
+      }
+      
+      if (request.returnRequested && !request.returned) {
+        return 'Return Pending';
+      }
+      
+      if (!request.returnRequested && !request.returned) {
+        return `<button onclick="requestReturn('${request._id}')">Return</button>`;
+      }
+      
+      if (request.returned) {
+        return 'Returned';
+      }
+      
+      return '-';
+    }
+
+    // Format date for display
+    function formatDate(dateString) {
+      if (!dateString) return 'N/A';
+      return new Date(dateString).toLocaleDateString();
+    }
+
+    // Request to return an item
+    async function requestReturn(requestId) {
+      if (!confirm("Are you sure you want to request return for this item?")) return;
+
+      try {
+        const res = await fetch(`http://localhost:5000/api/requests/request-return/${requestId}`, {
+          method: 'PUT',
+          headers: {
+            'Authorization': `Bearer ${token}`
+          }
+        });
+
+        const data = await res.json();
+        if (res.ok && data.success) {
+          showMessage("Return request submitted to officer", 'success');
+          await loadRequests();
+        } else {
+          throw new Error(data.message || "Failed to submit return request");
+        }
+      } catch (error) {
+        console.error("Return request error:", error);
+        showMessage(error.message || "Error submitting return request", 'error');
+      }
+    }
+
+    // Show profile popup
+    async function showProfile() {
+      try {
+        const res = await fetch('http://localhost:5000/api/users/me', {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const data = await res.json();
+
+        if (data.success && data.user) {
+          document.getElementById('profName').textContent = data.user.name;
+          document.getElementById('profEmail').textContent = data.user.email;
+          document.getElementById('profRole').textContent = data.user.role;
+          document.getElementById('profBase').textContent = data.user.base?.name || 'N/A';
+          document.getElementById('profilePopup').style.display = 'block';
+        }
+      } catch (error) {
+        console.error("Error loading profile:", error);
+        showMessage("Error loading profile", 'error');
+      }
+    }
+
+    // Show message to user
+    function showMessage(message, type = 'info') {
+      const element = document.getElementById('requestStatus');
+      element.textContent = message;
+      element.className = `message ${type}`;
+    }
+
+    // Set up event listeners
+    function setupEventListeners() {
+      document.getElementById('profileBtn').addEventListener('click', showProfile);
+      document.getElementById('logoutBtn').addEventListener('click', () => {
+        localStorage.removeItem('token');
+        redirectToLogin();
+      });
+    }
+
+    // Initialize the application when DOM is loaded
+    window.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>
